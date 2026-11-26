@@ -1,0 +1,20 @@
+# Sends file paths and line numbers of flag usages (never source code) to Flagsmith, so the
+# get_feature_code_references MCP tool returns data. Needs the repository variable FLAGSMITH_PROJECT_ID
+# and the secret FLAGSMITH_CODE_REFERENCES_API_KEY (an organisation API key). The input and secret names
+# below are UNVERIFIED: check them against https://github.com/Flagsmith/ci before the first run.
+name: Flagsmith code references
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  code-references:
+    # Skipped until the repository variable is set, so a fresh fork or clone does not show a failed run.
+    if: ${{ vars.FLAGSMITH_PROJECT_ID != '' }}
+    uses: Flagsmith/ci/.github/workflows/collect-code-references.yml@v1.0.0
+    with:
+      flagsmith_admin_api_url: https://api.flagsmith.com
+      flagsmith_project_id: ${{ vars.FLAGSMITH_PROJECT_ID }}
+    secrets:
+      flagsmith_admin_api_key: ${{ secrets.FLAGSMITH_CODE_REFERENCES_API_KEY }}
